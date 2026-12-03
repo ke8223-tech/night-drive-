@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIGHT DRIVE</title>
+
+<meta name="build" content="2026-12-03.1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<!-- Change the build value above to a new string on every deploy so the page can detect updates. -->
+<script>
+(function () {
+    try {
+        if (location.protocol === "file:") return;
+
+        var buildTag = document.querySelector('meta[name="build"]');
+        if (!buildTag) return;
+
+        var localBuild = buildTag.getAttribute("content");
+        var cleanUrl = location.href.split("?")[0].split("#")[0];
+        var checkUrl = cleanUrl + "?_v=" + Date.now();
+
+        fetch(checkUrl, { cache: "no-store" })
+            .then(function (response) {
+                if (!response.ok) return;
+                return response.text();
+            })
+            .then(function (html) {
+                if (!html) return;
+
+                var match = html.match(/<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i);
+                if (!match || match[1] === localBuild) return;
+
+                var guardKey = "night-drive-build-reload";
+                if (sessionStorage.getItem(guardKey) === match[1]) return;
+
+                sessionStorage.setItem(guardKey, match[1]);
+                location.replace(cleanUrl + "?_v=" + Date.now());
+            })
+            .catch(function () {});
+    } catch (error) {}
+})();
+</script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050509;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+h1 {
+    font-size: clamp(42px, 8vw, 75px);
+    color: #ff1744;
+    text-shadow: 0 0 15px #ff1744, 0 0 35px #ff1744;
+    letter-spacing: 8px;
+}
+
+.subtitle {
+    color: #00c8ff;
+    letter-spacing: 5px;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.menu {
+    border: 1px solid #ff1744;
+    box-shadow: 0 0 20px #ff174455;
+    border-radius: 15px;
+    padding: 35px 20px;
+    margin-top: 25px;
+    background: #101018;
+}
+
+button {
+    background: transparent;
+    color: #00c8ff;
+    border: 2px solid #00c8ff;
+    padding: 14px 30px;
+    margin: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #00c8ff;
+    color: black;
+    box-shadow: 0 0 20px #00c8ff;
+}
+
+select {
+    background: #101018;
+    color: white;
+    padding: 12px;
+    border: 1px solid #ff1744;
+    border-radius: 6px;
+    margin: 15px;
+}
+
+#gameScreen {
+    display: none;
+}
+
+.road {
+    width: min(90vw, 420px);
+    height: 420px;
+    margin: 20px auto;
+    background: #17171e;
+    border-left: 5px solid #ff1744;
+    border-right: 5px solid #00c8ff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px #00c8ff55;
+}
+
+.road::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 100%;
+    border-left: 4px dashed #ffffff55;
+}
+
+.car {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 85px;
+    border-radius: 12px 12px 7px 7px;
+    box-shadow: 0 0 18px currentColor;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    padding: 25px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>NIGHT DRIVE</h1>
+    <p class="subtitle">NEON STREET RACING</p>
+</header>
+
+<div class="container">
+
+    <section id="mainMenu" class="menu">
+        <h2>WELCOME TO THE STREETS</h2>
+        <p style="margin: 15px;">Choose your car color and get ready to race.</p>
+
+        <label for="carColor">CAR COLOR:</label>
+        <select id="carColor">
+            <option value="#ff1744">Neon Red</option>
+            <option value="#00c8ff">Electric Blue</option>
+            <option value="#b026ff">Purple</option>
+            <option value="#00ff88">Neon Green</option>
+            <option value="#ffffff">White</option>
+        </select>
+
+        <br>
+
+        <button onclick="startGame()">START GAME</button>
+    </section>
+
+    <section id="gameScreen">
+        <div class="menu">
+            <h2>RACE STARTING</h2>
+            <p>Get ready for NIGHT DRIVE!</p>
+            <div class="road">
+                <div id="playerCar" class="car"></div>
+            </div>
+            <button onclick="backToMenu()">MAIN MENU</button>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    NIGHT DRIVE © 2026 | NEON STREET RACING
+</footer>
+
+<script>
+function startGame() {
+    const color = document.getElementById("carColor").value;
+
+    document.getElementById("playerCar").style.background = color;
+    document.getElementById("playerCar").style.color = color;
+
+    document.getElementById("mainMenu").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+}
+
+function backToMenu() {
+    document.getElementById("gameScreen").style.display = "none";
+    document.getElementById("mainMenu").style.display = "block";
+}
+</script>
+
+</body>
+</html>
