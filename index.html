@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIGHT DRIVE</title>
+<title>NIGHT DRIVE | Neon Racing</title>
 
-<meta name="build" content="2026-12-03.1">
+<meta name="build" content="2026-12-03.2">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -17,40 +17,38 @@
     try {
         if (location.protocol === "file:") return;
 
-        var buildTag = document.querySelector('meta[name="build"]');
-        if (!buildTag) return;
+        var tag = document.querySelector('meta[name="build"]');
+        if (!tag) return;
 
-        var localBuild = buildTag.getAttribute("content");
+        var localBuild = tag.getAttribute("content");
         var cleanUrl = location.href.split("?")[0].split("#")[0];
-        var checkUrl = cleanUrl + "?_v=" + Date.now();
 
-        fetch(checkUrl, { cache: "no-store" })
-            .then(function (response) {
-                if (!response.ok) return;
-                return response.text();
-            })
-            .then(function (html) {
-                if (!html) return;
+        fetch(cleanUrl + "?_v=" + Date.now(), {cache: "no-store"})
+        .then(function (response) {
+            if (!response.ok) return;
+            return response.text();
+        })
+        .then(function (html) {
+            if (!html) return;
+            var match = html.match(/<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i);
+            if (!match || match[1] === localBuild) return;
 
-                var match = html.match(/<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i);
-                if (!match || match[1] === localBuild) return;
+            var key = "night-drive-reload";
+            if (sessionStorage.getItem(key) === match[1]) return;
 
-                var guardKey = "night-drive-build-reload";
-                if (sessionStorage.getItem(guardKey) === match[1]) return;
-
-                sessionStorage.setItem(guardKey, match[1]);
-                location.replace(cleanUrl + "?_v=" + Date.now());
-            })
-            .catch(function () {});
-    } catch (error) {}
+            sessionStorage.setItem(key, match[1]);
+            location.replace(cleanUrl + "?_v=" + Date.now());
+        })
+        .catch(function () {});
+    } catch (e) {}
 })();
 </script>
 
 <style>
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 body {
@@ -58,115 +56,150 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     min-height: 100vh;
-    overflow-x: hidden;
+    text-align: center;
 }
 
 header {
-    text-align: center;
-    padding: 35px 15px;
+    padding: 25px 10px;
 }
 
 h1 {
-    font-size: clamp(42px, 8vw, 75px);
+    font-size: clamp(40px, 8vw, 75px);
     color: #ff1744;
-    text-shadow: 0 0 15px #ff1744, 0 0 35px #ff1744;
     letter-spacing: 8px;
+    text-shadow: 0 0 15px #ff1744, 0 0 35px #ff1744;
 }
 
 .subtitle {
     color: #00c8ff;
     letter-spacing: 5px;
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 .container {
-    max-width: 850px;
+    width: 95%;
+    max-width: 800px;
     margin: auto;
-    padding: 20px;
-    text-align: center;
 }
 
-.menu {
-    border: 1px solid #ff1744;
-    box-shadow: 0 0 20px #ff174455;
-    border-radius: 15px;
-    padding: 35px 20px;
-    margin-top: 25px;
+.panel {
     background: #101018;
+    border: 1px solid #ff1744;
+    border-radius: 15px;
+    padding: 25px 15px;
+    margin: 15px auto;
+    box-shadow: 0 0 20px #ff174455;
 }
 
-button {
-    background: transparent;
+button, select {
+    padding: 12px 20px;
+    margin: 8px;
+    border-radius: 7px;
+    background: #101018;
     color: #00c8ff;
     border: 2px solid #00c8ff;
-    padding: 14px 30px;
-    margin: 10px;
-    border-radius: 8px;
     cursor: pointer;
-    font-size: 16px;
-    transition: 0.2s;
+    font-size: 15px;
 }
 
 button:hover {
     background: #00c8ff;
     color: black;
-    box-shadow: 0 0 20px #00c8ff;
+    box-shadow: 0 0 18px #00c8ff;
 }
 
-select {
-    background: #101018;
-    color: white;
-    padding: 12px;
-    border: 1px solid #ff1744;
-    border-radius: 6px;
-    margin: 15px;
+h2 {
+    color: #00c8ff;
+    margin-bottom: 15px;
 }
 
-#gameScreen {
-    display: none;
+p {
+    margin: 12px 0;
 }
 
-.road {
-    width: min(90vw, 420px);
-    height: 420px;
+.hidden {
+    display: none !important;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+    color: #00c8ff;
+}
+
+#gameArea {
+    position: relative;
+    width: min(95%, 420px);
+    height: 500px;
     margin: 20px auto;
-    background: #17171e;
+    background: #17171f;
     border-left: 5px solid #ff1744;
     border-right: 5px solid #00c8ff;
-    position: relative;
     overflow: hidden;
     box-shadow: 0 0 20px #00c8ff55;
 }
 
-.road::before {
-    content: "";
+.lane {
     position: absolute;
     left: 50%;
-    top: 0;
     height: 100%;
     border-left: 4px dashed #ffffff55;
 }
 
 .car {
     position: absolute;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 48px;
-    height: 85px;
+    width: 45px;
+    height: 75px;
     border-radius: 12px 12px 7px 7px;
     box-shadow: 0 0 18px currentColor;
 }
 
-.hidden {
-    display: none;
+#player {
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+}
+
+.enemy {
+    top: -90px;
+    border: 2px solid white;
+}
+
+.coin {
+    position: absolute;
+    top: -40px;
+    width: 24px;
+    height: 24px;
+    background: gold;
+    border-radius: 50%;
+    box-shadow: 0 0 15px gold;
 }
 
 footer {
-    text-align: center;
     color: #777;
     padding: 25px;
     font-size: 12px;
+}
+
+.instructions {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+@media(max-width:500px) {
+    #gameArea {
+        height: 55vh;
+        min-height: 350px;
+    }
+
+    button {
+        padding: 12px 14px;
+    }
 }
 </style>
 </head>
@@ -180,11 +213,11 @@ footer {
 
 <div class="container">
 
-    <section id="mainMenu" class="menu">
+    <section id="menu" class="panel">
         <h2>WELCOME TO THE STREETS</h2>
-        <p style="margin: 15px;">Choose your car color and get ready to race.</p>
+        <p>Choose your car and game mode.</p>
 
-        <label for="carColor">CAR COLOR:</label>
+        <p>CAR COLOR</p>
         <select id="carColor">
             <option value="#ff1744">Neon Red</option>
             <option value="#00c8ff">Electric Blue</option>
@@ -193,20 +226,56 @@ footer {
             <option value="#ffffff">White</option>
         </select>
 
-        <br>
+        <p>GAME MODE</p>
+        <select id="gameMode">
+            <option value="survival">Survival Mode</option>
+            <option value="race">Race Mode</option>
+        </select>
 
-        <button onclick="startGame()">START GAME</button>
+        <br>
+        <button onclick="startGame()">START RACE</button>
+
+        <div class="stats">
+            <span>🪙 Coins: <span id="savedCoins">0</span></span>
+            <span>🏆 Best: <span id="bestScore">0</span></span>
+        </div>
+
+        <p class="instructions">
+            W = Accelerate | A = Left<br>
+            S = Brake | D = Right
+        </p>
     </section>
 
-    <section id="gameScreen">
-        <div class="menu">
-            <h2>RACE STARTING</h2>
-            <p>Get ready for NIGHT DRIVE!</p>
-            <div class="road">
-                <div id="playerCar" class="car"></div>
+    <section id="gameScreen" class="hidden">
+        <div class="panel">
+            <h2 id="modeTitle">SURVIVAL MODE</h2>
+
+            <div class="stats">
+                <span>❤️ Lives: <span id="lives">3</span></span>
+                <span>⭐ Score: <span id="score">0</span></span>
+                <span>🪙 Coins: <span id="coins">0</span></span>
             </div>
+
+            <div id="gameArea">
+                <div class="lane"></div>
+                <div id="player" class="car"></div>
+            </div>
+
+            <p class="instructions">
+                Use W, A, S, D to drive.
+            </p>
+
+            <button onclick="pauseGame()">PAUSE</button>
             <button onclick="backToMenu()">MAIN MENU</button>
         </div>
+    </section>
+
+    <section id="gameOver" class="panel hidden">
+        <h2 id="endTitle">GAME OVER</h2>
+        <p>Your score: <span id="finalScore">0</span></p>
+        <p>Coins collected: <span id="finalCoins">0</span></p>
+        <button onclick="startGame()">PLAY AGAIN</button>
+        <button onclick="backToMenu()">MAIN MENU</button>
     </section>
 
 </div>
@@ -216,20 +285,283 @@ footer {
 </footer>
 
 <script>
+const area = document.getElementById("gameArea");
+const player = document.getElementById("player");
+
+let keys = {};
+let enemies = [];
+let coinObjects = [];
+let score = 0;
+let coins = 0;
+let lives = 3;
+let playerX = 0;
+let speed = 3;
+let running = false;
+let paused = false;
+let animation = null;
+let lastSpawn = 0;
+let lastCoin = 0;
+let mode = "survival";
+let raceDistance = 0;
+
+let totalCoins = Number(localStorage.getItem("nightCoins")) || 0;
+let highScore = Number(localStorage.getItem("nightBest")) || 0;
+
+function updateMenu() {
+    document.getElementById("savedCoins").textContent = totalCoins;
+    document.getElementById("bestScore").textContent = highScore;
+}
+
+function saveProgress() {
+    localStorage.setItem("nightCoins", totalCoins);
+    localStorage.setItem("nightBest", highScore);
+}
+
 function startGame() {
-    const color = document.getElementById("carColor").value;
+    cancelAnimationFrame(animation);
 
-    document.getElementById("playerCar").style.background = color;
-    document.getElementById("playerCar").style.color = color;
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("gameOver").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
 
-    document.getElementById("mainMenu").style.display = "none";
-    document.getElementById("gameScreen").style.display = "block";
+    mode = document.getElementById("gameMode").value;
+    document.getElementById("modeTitle").textContent =
+        mode === "race" ? "RACE MODE" : "SURVIVAL MODE";
+
+    score = 0;
+    coins = 0;
+    lives = 3;
+    speed = 3;
+    raceDistance = 0;
+    lastSpawn = 0;
+    lastCoin = 0;
+    enemies = [];
+    coinObjects = [];
+
+    area.querySelectorAll(".enemy, .coin").forEach(el => el.remove());
+
+    playerX = area.clientWidth / 2 - 22;
+    player.style.left = playerX + "px";
+    player.style.background = document.getElementById("carColor").value;
+    player.style.color = player.style.background;
+
+    running = true;
+    paused = false;
+
+    updateStats();
+    loop();
+}
+
+function updateStats() {
+    document.getElementById("lives").textContent = lives;
+    document.getElementById("score").textContent = score;
+    document.getElementById("coins").textContent = coins;
+}
+
+function spawnEnemy() {
+    const enemy = document.createElement("div");
+    enemy.className = "car enemy";
+
+    const colors = ["#ff1744", "#00c8ff", "#b026ff", "#00ff88"];
+    enemy.style.background = colors[Math.floor(Math.random() * colors.length)];
+    enemy.style.color = enemy.style.background;
+
+    const maxX = area.clientWidth - 50;
+    const x = Math.random() * maxX;
+
+    enemy.style.left = x + "px";
+    enemy.style.top = "-90px";
+    area.appendChild(enemy);
+
+    enemies.push({element: enemy, x: x, y: -90});
+}
+
+function spawnCoin() {
+    const coin = document.createElement("div");
+    coin.className = "coin";
+
+    const x = Math.random() * (area.clientWidth - 30);
+    coin.style.left = x + "px";
+    coin.style.top = "-40px";
+
+    area.appendChild(coin);
+    coinObjects.push({element: coin, x: x, y: -40});
+}
+
+function collision(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
+
+function loop() {
+    if (!running || paused) return;
+
+    const width = area.clientWidth;
+    const height = area.clientHeight;
+
+    let acceleration = 0;
+
+    if (keys["w"]) acceleration = 1;
+    if (keys["s"]) acceleration = -1;
+
+    speed += acceleration * 0.05;
+    speed = Math.max(2, Math.min(speed, 9));
+
+    let movement = 5;
+
+    if (keys["a"]) playerX -= movement;
+    if (keys["d"]) playerX += movement;
+
+    playerX = Math.max(0, Math.min(width - 45, playerX));
+    player.style.left = playerX + "px";
+
+    score += Math.round(speed);
+    raceDistance += speed;
+
+    const difficulty = Math.min(score / 1500, 4);
+    const now = Date.now();
+
+    if (now - lastSpawn > Math.max(500, 1500 - difficulty * 200)) {
+        spawnEnemy();
+        lastSpawn = now;
+    }
+
+    if (now - lastCoin > 1800) {
+        spawnCoin();
+        lastCoin = now;
+    }
+
+    const playerBox = {
+        x: playerX,
+        y: height - 100,
+        width: 45,
+        height: 75
+    };
+
+    enemies.forEach((enemy, index) => {
+        enemy.y += speed + difficulty;
+        enemy.element.style.top = enemy.y + "px";
+
+        const enemyBox = {
+            x: enemy.x,
+            y: enemy.y,
+            width: 45,
+            height: 75
+        };
+
+        if (collision(playerBox, enemyBox)) {
+            enemy.element.remove();
+            enemies.splice(index, 1);
+            lives--;
+            updateStats();
+
+            if (lives <= 0) {
+                endGame(false);
+            }
+        } else if (enemy.y > height) {
+            enemy.element.remove();
+            enemies.splice(index, 1);
+        }
+    });
+
+    coinObjects.forEach((coin, index) => {
+        coin.y += speed;
+        coin.element.style.top = coin.y + "px";
+
+        const coinBox = {
+            x: coin.x,
+            y: coin.y,
+            width: 24,
+            height: 24
+        };
+
+        if (collision(playerBox, coinBox)) {
+            coins++;
+            totalCoins++;
+            coin.element.remove();
+            coinObjects.splice(index, 1);
+            saveProgress();
+            updateStats();
+        } else if (coin.y > height) {
+            coin.element.remove();
+            coinObjects.splice(index, 1);
+        }
+    });
+
+    if (mode === "race" && raceDistance >= 15000) {
+        endGame(true);
+        return;
+    }
+
+    if (Math.floor(score / 500) > Math.floor((score - speed) / 500)) {
+        speed = Math.min(speed + 0.2, 9);
+    }
+
+    updateStats();
+    animation = requestAnimationFrame(loop);
+}
+
+function endGame(won) {
+    running = false;
+    cancelAnimationFrame(animation);
+
+    highScore = Math.max(highScore, score);
+    saveProgress();
+    updateMenu();
+
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("gameOver").classList.remove("hidden");
+
+    document.getElementById("endTitle").textContent =
+        won ? "🏆 YOU WON!" : "GAME OVER";
+
+    document.getElementById("finalScore").textContent = score;
+    document.getElementById("finalCoins").textContent = coins;
+}
+
+function pauseGame() {
+    if (!running) return;
+
+    paused = !paused;
+
+    if (!paused) {
+        loop();
+    }
 }
 
 function backToMenu() {
-    document.getElementById("gameScreen").style.display = "none";
-    document.getElementById("mainMenu").style.display = "block";
+    running = false;
+    cancelAnimationFrame(animation);
+
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("gameOver").classList.add("hidden");
+    document.getElementById("menu").classList.remove("hidden");
+
+    updateMenu();
 }
+
+document.addEventListener("keydown", function(event) {
+    const key = event.key.toLowerCase();
+
+    if (["w", "a", "s", "d"].includes(key)) {
+        event.preventDefault();
+        keys[key] = true;
+    }
+});
+
+document.addEventListener("keyup", function(event) {
+    keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", function() {
+    keys = {};
+});
+
+updateMenu();
 </script>
 
 </body>
